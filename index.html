@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>Expense Entry</title>
+
+    <style>
+        * {
+         box-sizing: border-box;
+         }
+        
+         body {
+         margin: 0;
+         padding: 24px 16px;
+         min-height: 100vh;
+         background: #f4f4f1;
+         color: #222;
+         font-family: Arial, sans-serif;
+         }
+        
+         .card {
+         width: 100%;
+         max-width: 520px;
+         margin: 0 auto;
+         padding: 24px;
+         background: white;
+         border-radius: 18px;
+         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+         }
+        
+         h1 {
+         margin: 0 0 24px;
+         font-size: 26px;
+         }
+        
+         label {
+         display: block;
+         margin: 16px 0 6px;
+         font-size: 14px;
+         font-weight: 700;
+         }
+        
+         input,
+         select,
+         textarea,
+         button {
+         width: 100%;
+         min-height: 48px;
+         padding: 12px;
+         border: 1px solid #d4d4d4;
+         border-radius: 10px;
+         font: inherit;
+         background: white;
+         }
+        
+         textarea {
+         min-height: 88px;
+         resize: vertical;
+         }
+        
+         button {
+         margin-top: 24px;
+         border: 0;
+         background: #222;
+         color: white;
+         font-weight: 700;
+         cursor: pointer;
+         }
+        
+         button:disabled {
+         opacity: 0.55;
+         cursor: not-allowed;
+         }
+        
+         .message {
+         min-height: 24px;
+         margin-top: 16px;
+         text-align: center;
+         font-weight: 700;
+         }
+        
+         .success {
+         color: #18794e;
+         }
+        
+         .error {
+         color: #b42318;
+         }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <h1>Add Transaction</h1>
+
+        <form id="transactionForm">
+            <label for="itemName">Item Name</label>
+            <input id="itemName" name="itemName" required>
+
+            <label for="purchaseDate">Date</label>
+            <input id="purchaseDate" name="purchaseDate" type="date" required>
+
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" type="number" inputmode="decimal" min="0" step="0.01" required>
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option>Groceries</option>
+                <option>Household</option>
+                <option>Car/gas</option>
+                <option>Rent</option>
+                <option>Utilities</option>
+                <option>Fast Food</option>
+                <option>Restaurant</option>
+                <option>Coffee</option>
+                <option>Loans</option>
+                <option>Insurance</option>
+                <option>Subscriptions</option>
+                <option>Toiletries</option>
+                <option>Other</option>
+                <option>Alcohol</option>
+                <option>Vapes</option>
+                <option>Laila & Lizzo</option>
+                <option>Medical</option>
+                <option>Clothes/Shoes</option>
+                <option>Travel</option>
+                <option>Holidays & Birthdays</option>
+                <option>Hongor's Hobbies</option>
+                <option>Gabby's Hobbies</option>
+                <option>Extra Expenses (Explanation)</option>
+                <option>Mortgage</option>
+            </select>
+
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes"></textarea>
+
+            <label for="purchaseType">Purchase Type</label>
+            <select id="purchaseType" name="purchaseType" required>
+                <option value="">Select purchase type</option>
+                <option>Need</option>
+                <option>Want</option>
+            </select>
+
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod" name="paymentMethod" required>
+                <option value="">Select payment method</option>
+                <option>AMEX</option>
+                <option>Chase</option>
+                <option>Clearview</option>
+                <option>PNC</option>
+                <option>Armco - Debit</option>
+                <option>Armco - Credit</option>
+                <option>Keybank</option>
+                <option>Cash</option>
+            </select>
+
+            <label for="merchant">Merchant</label>
+            <input id="merchant" name="merchant">
+
+            <button id="submitButton" type="submit">
+                Add Transaction
+            </button>
+
+            <div id="message" class="message" aria-live="polite"></div>
+        </form>
+    </main>
+
+    <script>
+        const WEB_APP_URL =
+         "https://script.google.com/macros/s/AKfycbyXSWw0xRsG5aKk1ojNL3EpaDzPAzVLXX_4MqrdBtl4jfEA-PN7jsT4BOun9rnhJY7N/exec";
+        
+         const form = document.getElementById("transactionForm");
+         const button = document.getElementById("submitButton");
+         const message = document.getElementById("message");
+         const dateInput = document.getElementById("purchaseDate");
+        
+         function setToday() {
+         const today = new Date();
+         const localDate = new Date(
+         today.getTime() - today.getTimezoneOffset() * 60000
+         );
+        
+         dateInput.value = localDate.toISOString().slice(0, 10);
+         }
+        
+         setToday();
+        
+         form.addEventListener("submit", async event => {
+         event.preventDefault();
+        
+         button.disabled = true;
+         button.textContent = "Adding...";
+         message.textContent = "";
+         message.className = "message";
+        
+         const formData = new FormData(form);
+         const payload = Object.fromEntries(formData.entries());
+        
+         try {
+         /*
+         * text/plain avoids sending a CORS preflight request.
+         * Apps Script still receives the JSON text in e.postData.contents.
+         */
+         const response = await fetch(WEB_APP_URL, {
+         method: "POST",
+         headers: {
+         "Content-Type": "text/plain;charset=utf-8"
+         },
+         body: JSON.stringify(payload)
+         });
+        
+         const result = await response.json();
+        
+         if (!result.success) {
+         throw new Error(result.message || "Unable to add transaction.");
+         }
+        
+         message.textContent = "Transaction added successfully.";
+         message.className = "message success";
+        
+         form.reset();
+         setToday();
+         document.getElementById("itemName").focus();
+         } catch (error) {
+         console.error(error);
+         message.textContent =
+         error.message || "Something went wrong.";
+         message.className = "message error";
+         } finally {
+         button.disabled = false;
+         button.textContent = "Add Transaction";
+         }
+         });
+    </script>
+</body>
+
+</html>
